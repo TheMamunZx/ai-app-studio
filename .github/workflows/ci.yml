@@ -1,0 +1,43 @@
+name: Validate and Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check
+        run: python3 -m py_compile scripts/validate_pack.py scripts/new_project.py
+
+      - name: Run pack validator
+        run: python3 scripts/validate_pack.py
+
+      - name: Run scaffold smoke test
+        run: |
+          python3 scripts/new_project.py demo-app --output /tmp/ci-smoke
+          test -d /tmp/ci-smoke/demo-app/docs
+          test -f /tmp/ci-smoke/demo-app/docs/project-brief.yaml
+          test -f /tmp/ci-smoke/demo-app/docs/decision-log.md
+          test -f /tmp/ci-smoke/demo-app/docs/delivery-report.md
+          test -f /tmp/ci-smoke/demo-app/README.md
+          test -d /tmp/ci-smoke/demo-app/src
+          test -d /tmp/ci-smoke/demo-app/tests
+          test -d /tmp/ci-smoke/demo-app/artifacts
+
+      - name: Run negative tests
+        run: |
+          set -e
+          ! python3 scripts/new_project.py "../escape" --output /tmp/ci-smoke
+          ! python3 scripts/new_project.py "." --output /tmp/ci-smoke
+          ! python3 scripts/new_project.py demo-app --output /tmp/ci-smoke
+          rm -rf /tmp/ci-smoke

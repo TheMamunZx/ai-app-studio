@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-1.0.0-F95C2F?style=flat-square) ![Skills](https://img.shields.io/badge/master_skill-1-F95C2F?style=flat-square) ![Modules](https://img.shields.io/badge/internal_modules-9-F95C2F?style=flat-square) ![Claude Code](https://img.shields.io/badge/claude_code-compatible-F95C2F?style=flat-square) ![OpenCode](https://img.shields.io/badge/opencode-compatible-F95C2F?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.0-F95C2F?style=flat-square) ![Skills](https://img.shields.io/badge/master_skill-1-F95C2F?style=flat-square) ![Modules](https://img.shields.io/badge/internal_modules-9-F95C2F?style=flat-square) ![Claude Code](https://img.shields.io/badge/claude_code-compatible-F95C2F?style=flat-square) ![OpenCode](https://img.shields.io/badge/opencode-compatible-F95C2F?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 **Professional AI-powered application development workflow for Android and desktop platforms**
 
@@ -610,15 +610,45 @@ Place the skill folder in Claude Code's global skills directory:
 
 ```bash
 # macOS/Linux
-cp -r .claude/skills/ai-app-studio ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r .claude/skills/ai-app-studio ~/.claude/skills/
 
-# Windows
-cp -r .claude/skills/ai-app-studio %USERPROFILE%\.claude\skills\
+# Windows PowerShell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force .claude\skills\ai-app-studio "$env:USERPROFILE\.claude\skills\ai-app-studio"
 ```
 
 #### **OpenCode**
 
-Follow OpenCode's skill installation documentation for global skills.
+Install the skill from `.agents/skills/ai-app-studio` into OpenCode's global skills directory:
+
+```bash
+# macOS/Linux
+mkdir -p ~/.agents/skills && cp -r .agents/skills/ai-app-studio ~/.agents/skills/
+
+# Windows PowerShell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.agents\skills" | Out-Null
+Copy-Item -Recurse -Force .agents\skills\ai-app-studio "$env:USERPROFILE\.agents\skills\ai-app-studio"
+```
+
+Alternatively, copy into your project's `.agents/skills/` folder for project-level OpenCode use.
+
+### **Validation & Project Scaffolding**
+
+Validate the skill pack (frontmatter, references, templates, `.claude` ↔ `.agents` parity, manifest, Markdown links, and secret patterns):
+
+```bash
+python3 scripts/validate_pack.py
+# On Windows, use:
+py scripts/validate_pack.py
+```
+
+Scaffold a new project workspace:
+
+```bash
+python3 scripts/new_project.py my-app --output ./projects
+```
+
+This creates `docs/`, `src/`, `tests/`, `artifacts/`, `README.md`, and copies `project-brief.yaml`, `decision-log.md`, and `delivery-report.md` from `.claude/skills/ai-app-studio/templates/` into `docs/`.
 
 ### **Verification**
 
@@ -1149,16 +1179,31 @@ ai-app-studio/
 │           │   └── product-experience-engineer.md
 │           ├── templates/                  # Project templates
 │           │   ├── decision-log.md
-│           │   └── delivery-report.md
+│           │   ├── delivery-report.md
+│           │   └── project-brief.yaml
 │           └── assets/                     # Skill assets
+│               └── .gitkeep
+├── .agents/
+│   └── skills/
+│       └── ai-app-studio/                  # OpenCode skill copy (parity with .claude)
+│           ├── SKILL.md
+│           ├── references/
+│           ├── templates/
+│           ├── assets/
+│           └── scripts/
 ├── assets/
 │   └── ai-app-studio-banner.png           # Repository banner
+├── scripts/
+│   ├── validate_pack.py                    # Pack validation script
+│   └── new_project.py                      # Project scaffolding script
 ├── skill-manifest.json                     # Module manifest
+├── LICENSE                                 # MIT License
 ├── README.md                               # This file
 ├── README_BN.md                            # Bengali documentation
 ├── AGENTS.md                               # Agent guidelines
 ├── CHANGELOG.md                            # Version history
-└── CONSOLIDATION_MAP.md                    # Module organization
+├── CONSOLIDATION_MAP.md                    # Module organization
+└── .gitignore                              # Git ignore rules
 
 ```
 
@@ -1167,6 +1212,10 @@ ai-app-studio/
 This is an open-source skill system. Contributions, issue reports, and improvements are welcome through standard GitHub workflows.
 
 **Repository:** [TheMamunZx/ai-app-studio](https://github.com/TheMamunZx/ai-app-studio)
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
